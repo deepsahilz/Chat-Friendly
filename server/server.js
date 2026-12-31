@@ -2,7 +2,7 @@ import express from 'express';
 const app = express();
 import cors from 'cors'
 import dotenv from 'dotenv';
-import connectDB  from './config/db.js';
+import connectDB, { getDBStatus, isDBConnected } from './config/db.js';
 import userRoute from './routes/userRoutes.js';
 import { errorHandler, notFound } from './middleware/errorMiddleware.js';
 import chatRoute from './routes/chatRoutes.js';
@@ -25,9 +25,28 @@ app.use(express.json())
 
 const chat = ["yo","yoyo"];
 
-app.use('/api/user',userRoute)
-app.use('/api/chat',chatRoute)
-app.use('/api/message',messageRoute)
+app.get('/api/health', (req, res) => {
+    const database = getDBStatus();
+    res.status(database.connected ? 200 : 503).json({
+        server: 'ok',
+        database,
+    });
+});
+
+const requireDB = (req, res, next) => {
+    if (!isDBConnected()) {
+        const database = getDBStatus();
+        return res.status(503).json({
+            message: database.message,
+            code: 'DB_UNAVAILABLE',
+        });
+    }
+    next();
+};
+
+app.use('/api/user', requireDB, userRoute)
+app.use('/api/chat', requireDB, chatRoute)
+app.use('/api/message', requireDB, messageRoute)
 
 app.get("/",(req,res)=>{
     res.send("chatFriendly server running")

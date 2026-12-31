@@ -12,6 +12,7 @@ const Signup = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [errResponse, setErrResponse] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -22,6 +23,7 @@ const Signup = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setErrResponse('');
   
     try {
       
@@ -36,6 +38,13 @@ const Signup = () => {
       navigate("/login");
     } catch (error) {
       console.error("Error during signup:", error.response?.data?.message || error.message);
+      if (error.response) {
+        setErrResponse(error.response.data.message || 'Signup failed. Please try again.');
+      } else if (error.request) {
+        setErrResponse('Cannot connect to the server. Make sure the backend is running on http://localhost:5000.');
+      } else {
+        setErrResponse('An unexpected error occurred. Please try again.');
+      }
       setLoading(false);
       
     }
@@ -94,6 +103,10 @@ const Signup = () => {
               className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
+
+          {errResponse ? (
+            <div className="mb-3 text-sm text-red-600">{errResponse}</div>
+          ) : null}
 
           <button
             type="submit"

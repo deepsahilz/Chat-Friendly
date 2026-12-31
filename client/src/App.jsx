@@ -6,6 +6,7 @@ import Login from "./components/Login";
 import Signup from "./components/Signup";
 import ProtectedRoutes from "./components/ProtectedRoute";
 import { UserContextProvider } from "./context/UserContext";
+import ServerStatusBanner from "./components/ServerStatusBanner";
 import axios from "axios";  // ✅ Import Axios
 
 // ✅ Set the default base URL globally
@@ -15,6 +16,7 @@ function App() {
   return (
     <>
       <UserContextProvider>
+        <ServerStatusBanner />
         <Routes>
           <Route path="/" Component={HomePage} />
           <Route path="/login" Component={Login} />
